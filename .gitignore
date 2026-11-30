@@ -1,2 +1,3 @@
 inventory.db
 __pycache__/
+check_*.py
