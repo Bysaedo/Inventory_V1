@@ -105,5 +105,3 @@ def most_ordered(db):
       return None
     return row[0]
 
-
-
