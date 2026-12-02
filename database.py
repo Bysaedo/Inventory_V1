@@ -43,3 +43,67 @@ def get_stock(db, name):
 def list_items(db):
   row=db.execute("SELECT name, category, quantity, price from items ORDER BY name").fetchall()
   return row
+
+def place_order(db,name,quantity,order_date):
+  row=db.execute("SELECT id FROM items WHERE name=?", (name,)).fetchone()
+  if row is None:
+    return False
+  item_id=row[0]
+
+  try:
+    db.execute("INSERT INTO orders (item_id, quantity,order_date) VALUES (?,?,?)", (item_id, quantity,order_date))
+    db.execute("UPDATE items SET quantity=quantity-? WHERE id=?", (quantity,item_id,))
+    db.commit()
+    return True
+  except sqlite3.Error as error:
+    db.rollback()
+    print("Failure to update order", error)
+    return False
+
+def record_delivery(db,name,quantity,delivery_date):
+  row=db.execute("SELECT id FROM items WHERE name=?", (name,)).fetchone()
+  if row is None:
+    return False
+  item_id=row[0]
+
+  try:
+    db.execute("INSERT INTO deliveries (item_id,quantity,delivery_date) VALUES (?,?,?)", (item_id,quantity,delivery_date))
+    db.execute("UPDATE items SET quantity=quantity+? WHERE id=?", (quantity,item_id,))
+    db.commit()
+    return True
+  except sqlite3.Error as error:
+    db.rollback()
+    print ("Failure to update delivery", error)
+    return False
+
+def low_stock(db,limit):
+  low=[]
+  for row in db.execute("SELECT name FROM items WHERE quantity<? ORDER BY quantity", (limit,),):
+    low.append(row[0])
+  return low
+
+def inventory_value(db):
+  row=db.execute("SELECT SUM(quantity*price) FROM items").fetchone()
+  return row[0]
+
+def stock_by_category(db):
+  total_quantity={}
+  for category,count_items in db.execute("SELECT category, SUM(quantity) FROM items GROUP BY category"):
+    total_quantity[category]=count_items
+  return total_quantity
+
+def most_ordered(db):
+    row=db.execute("""
+    SELECT items.name
+    FROM orders
+    JOIN items ON orders.item_id=items.id
+    GROUP BY items.name
+    ORDER BY SUM(orders.quantity) DESC
+    LIMIT 1
+    """).fetchone()
+    if row is None:
+      return None
+    return row[0]
+
+
+
