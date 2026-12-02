@@ -1,6 +1,5 @@
 import sqlite3
 
-db=sqlite3.connect(":memory:")
 def create_tables(db):
   db.executescript("""
     CREATE TABLE IF NOT EXISTS items(
