@@ -34,8 +34,3 @@ python main.py
 - Queries use `?` placeholders to prevent SQL injection.
 - The menu is a dictionary that maps each option to its function.
 
-## What's next
-
-- Automated tests
-- Editing and deleting items
-- A web version
