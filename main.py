@@ -1,3 +1,4 @@
+#Menu file
 import sqlite3
 from datetime import date
 
@@ -19,6 +20,9 @@ def ask_float(prompt):
     except ValueError:
       print("Please enter a number with two decimals")
 
+#Handlers
+
+#Display a table with all the items name, category,quantity and price
 def menu_list_items(db):
   items=list_items(db)
   if len(items)==0:
@@ -29,6 +33,7 @@ def menu_list_items(db):
     for name, category,quantity,price in items:
       print(f"{name:<12}{category:<12}{quantity:>5}    ${price:.2f}")
 
+#Adds a new item
 def menu_add_item(db):
   name=input("Name: ")
   category=input("Category: ")
@@ -39,6 +44,7 @@ def menu_add_item(db):
   else:
     print(f"Could not add {name}. It may already exist.")
 
+#Check the stock of an specific item
 def menu_check_stock(db):
   name=input("Item name: ")
   stock=get_stock(db,name)
@@ -47,6 +53,7 @@ def menu_check_stock(db):
   else:
     print(f"{name}: {stock} in stock.")
 
+#It records a new delivery, saving the name, quantity and date
 def menu_record_delivery(db):
   name=input("Item name: ")
   quantity=ask_int("Quantity arrived: ")
@@ -55,6 +62,7 @@ def menu_record_delivery(db):
   else:
     print("Delivery failed")
 
+#Place a new order
 def menu_place_order(db):
   name=input("Item name: ")
   quantity=ask_int("Quantity ordered: ")
@@ -63,6 +71,7 @@ def menu_place_order(db):
   else:
     print(f"Order failed")
 
+#It prints all the items below a defined limit
 def menu_low_stock(db):
   limit=ask_int("Minimum par level: ")
   under_limit_stock=low_stock(db,limit)
@@ -72,6 +81,7 @@ def menu_low_stock(db):
     for name in under_limit_stock:
       print(f"{name}")
 
+#Prints the total inventory value
 def menu_inventory_value(db):
   total_value=inventory_value(db)
   if total_value is None:
@@ -79,11 +89,13 @@ def menu_inventory_value(db):
   else:
     print(f"Inventory value: ${total_value:.2f}")
 
+#Prints the items for each category
 def menu_stock_by_category(db):
   stock=stock_by_category(db)
   for category,total in stock.items():
     print(f"{category:<12}{total:<12}")
 
+#Prints the most ordered item 
 def menu_most_ordered(db):
   ordered_most=most_ordered(db)
   if ordered_most is None:
@@ -91,6 +103,7 @@ def menu_most_ordered(db):
   else:
     print(f"Most ordered item: {ordered_most}")
 
+#It maps each choice to its handler
 menu={
   "1":menu_list_items,
   "2":menu_add_item,
@@ -103,7 +116,7 @@ menu={
   "9":menu_most_ordered,
 }
 
-db=sqlite3.connect("inventory.db")
+db=sqlite3.connect("inventory.db") 
 create_tables(db)
 
 while True:
