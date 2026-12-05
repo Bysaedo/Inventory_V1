@@ -31,7 +31,6 @@ def add_item(db,name,category,quantity,price):
     return True
   except sqlite3.Error as error:
     db.rollback()
-    print("Failure to add item:", error)
     return False
 
 #Gets the stock of items 
@@ -60,7 +59,6 @@ def place_order(db,name,quantity,order_date):
     return True
   except sqlite3.Error as error:
     db.rollback()
-    print("Failure to update order", error)
     return False
 
 #It register a delivery  into the deliveries table and at the same time it updates the quantity of the item in the items table
@@ -77,7 +75,6 @@ def record_delivery(db,name,quantity,delivery_date):
     return True
   except sqlite3.Error as error:
     db.rollback()
-    print ("Failure to update delivery", error)
     return False
 
 #It returns a list of the items that are under the defined limit

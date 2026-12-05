@@ -103,7 +103,7 @@ def menu_most_ordered(db):
   else:
     print(f"Most ordered item: {ordered_most}")
 
-#It maps each choice to its handler
+#Dictionary that maps each choice to its handler
 menu={
   "1":menu_list_items,
   "2":menu_add_item,

@@ -1,7 +1,7 @@
 import sqlite3
 import tkinter as tk
-from tkinter import ttk
-from database import create_tables,list_items
+from tkinter import ttk, messagebox
+from database import create_tables,list_items, add_item
 
 def refresh_table():
   for row_id in table.get_children():
@@ -24,6 +24,38 @@ def show_selected(event):
   values=table.item(selected[0], "values")
   status_label.config(text=f"{values[0]}: {values[2]} in stock, {values[3]} each")
   
+def add_item_clicked():
+
+  name=name_entry.get()
+  category=category_entry.get()
+  quantity=quantity_entry.get()
+  price=price_entry.get()
+
+  if name=="":
+    messagebox.showerror("Invalid input", "Please enter an item name")
+    return
+
+  try:
+    quantity=int(quantity)
+  except ValueError:
+    messagebox.showerror("Invalid input", "Quantity must be a whole number")
+    return
+
+  try:
+    price=float(price)
+  except ValueError:
+    messagebox.showerror("Invalid input", "Price must be a number")
+    return
+
+  if add_item(db,name,category,quantity,price):
+    refresh_table()
+    name_entry.delete(0, tk.END)
+    category_entry.delete(0, tk.END)
+    quantity_entry.delete(0, tk.END)
+    price_entry.delete(0, tk.END)
+    messagebox.showinfo("Added", f"Added {name}")
+  else:
+    messagebox.showerror("Could not add", f"Could not add {name}")
 
 db =sqlite3.connect("inventory.db")
 create_tables(db)
@@ -54,6 +86,32 @@ refresh_button.grid(row=1, column=0, padx=10, pady=10)
 
 status_label=ttk.Label(window, text="")
 status_label.grid(row=2, column=0, padx=10, pady=10)
+
+add_frame=ttk.LabelFrame(window, text="Add item")
+add_frame.grid(row=0, column=1, rowspan=3, padx=10, pady=10, sticky="n")
+
+name_label=ttk.Label(add_frame, text="Name:")
+name_label.grid(row=0, column=0, padx=5, pady=5, sticky="w")
+name_entry=ttk.Entry(add_frame, width=18)
+name_entry.grid(row=0, column=1, padx=5, pady=5)
+
+category_label=ttk.Label(add_frame, text="Category:")
+category_label.grid(row=1, column=0, padx=5, pady=5, sticky="w")
+category_entry=ttk.Entry(add_frame, width=18)
+category_entry.grid(row=1, column=1, padx=5, pady=5)
+
+quantity_label=ttk.Label(add_frame, text="Quantity:")
+quantity_label.grid(row=2, column=0, padx=5, pady=5, sticky="w")
+quantity_entry=ttk.Entry(add_frame, width=18)
+quantity_entry.grid(row=2, column=1, padx=5, pady=5)
+
+price_label=ttk.Label(add_frame, text="Price:")
+price_label.grid(row=3, column=0, padx=5, pady=5, sticky="w")
+price_entry=ttk.Entry(add_frame, width=18)
+price_entry.grid(row=3, column=1, padx=5, pady=5)
+
+add_button=ttk.Button(add_frame, text="Add item", command=add_item_clicked)
+add_button.grid(row=4, column=0, padx=10, pady=10, columnspan=2)
 
 refresh_table()
 window.mainloop()
