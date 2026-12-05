@@ -1,7 +1,8 @@
 import sqlite3
 import tkinter as tk
 from tkinter import ttk, messagebox
-from database import create_tables,list_items, add_item
+from datetime import date
+from database import create_tables,list_items, add_item, record_delivery, place_order
 
 def refresh_table():
   for row_id in table.get_children():
@@ -22,6 +23,8 @@ def show_selected(event):
   if len(selected)==0:
     return
   values=table.item(selected[0], "values")
+  move_name_entry.delete(0, tk.END)
+  move_name_entry.insert(0, values[0])
   status_label.config(text=f"{values[0]}: {values[2]} in stock, {values[3]} each")
   
 def add_item_clicked():
@@ -56,6 +59,51 @@ def add_item_clicked():
     messagebox.showinfo("Added", f"Added {name}")
   else:
     messagebox.showerror("Could not add", f"Could not add {name}")
+
+def delivery_clicked():
+  name=move_name_entry.get()
+  quantity=move_quantity_entry.get()
+
+  if name=="":
+    messagebox.showerror("Invalid input", "Click an item in the table or type its name")
+    return
+
+  try:
+    quantity=int(quantity)
+  except ValueError:
+    messagebox.showerror("Invalid input", "Quantity must be a whole number")
+    return
+
+  if record_delivery(db,name, quantity, date.today().isoformat()):
+    refresh_table()
+    move_name_entry.delete(0, tk.END)
+    move_quantity_entry.delete(0, tk.END)
+    messagebox.showinfo("Recorded delivery", f"Recorded delivery of {quantity} {name}")
+  else:
+    messagebox.showerror("Could not record the delivery", f"Could not record the delivery of {quantity} {name}")
+
+def order_clicked():
+  name=move_name_entry.get()
+  quantity=move_quantity_entry.get()
+
+  if name=="":
+    messagebox.showerror("Invalid input","Click an item in the table or type its name")
+    return
+
+  try:
+    quantity=int(quantity)
+  except ValueError:
+    messagebox.showerror("Invalid input", "Quantity must be a whole number")
+    return
+
+  if place_order(db, name, quantity, date.today().isoformat()):
+    refresh_table()
+    move_name_entry.delete(0, tk.END)
+    move_quantity_entry.delete(0, tk.END)
+    messagebox.showinfo("Placed an order", f"Placed an order of {quantity} {name}")
+  else:
+    messagebox.showerror("Could not place order", f"Could not place order of {quantity} {name}")
+
 
 db =sqlite3.connect("inventory.db")
 create_tables(db)
@@ -112,6 +160,25 @@ price_entry.grid(row=3, column=1, padx=5, pady=5)
 
 add_button=ttk.Button(add_frame, text="Add item", command=add_item_clicked)
 add_button.grid(row=4, column=0, padx=10, pady=10, columnspan=2)
+
+move_frame=ttk.LabelFrame(window, text="Deliveries and orders")
+move_frame.grid(row=0, column=2, rowspan=3, padx=10, pady=10, sticky="n")
+
+move_name_label=ttk.Label(move_frame, text="Item:")
+move_name_label.grid(row=0, column=0, padx=5, pady=5, sticky="w")
+move_name_entry=ttk.Entry(move_frame, width=18)
+move_name_entry.grid(row=0, column=1, padx=5, pady=5)
+
+move_quantity_label=ttk.Label(move_frame, text="Quantity:")
+move_quantity_label.grid(row=1, column=0, padx=5, pady=5, sticky="w")
+move_quantity_entry=ttk.Entry(move_frame, width=18)
+move_quantity_entry.grid(row=1, column=1, padx=5, pady=5)
+
+delivery_button=ttk.Button(move_frame, text="Record delivery", command=delivery_clicked)
+delivery_button.grid(row=2, column=0, padx=10, pady=10)
+
+order_button=ttk.Button(move_frame, text="Place order", command=order_clicked)
+order_button.grid(row=2, column=1, padx=10, pady=10)
 
 refresh_table()
 window.mainloop()
