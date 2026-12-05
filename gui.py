@@ -1,38 +1,61 @@
-from tkinter import*
+import sqlite3
+import tkinter as tk
+from tkinter import ttk
+from database import create_tables,list_items
 
-def click():
-  print("Hello")
+def refresh_table():
+  for row_id in table.get_children():
+    table.delete(row_id)
 
-def submit():
-  username=entry.get()
-  print(username)
-window = Tk() #Instantiate an instance of a window
+  items=list_items(db)
 
-window.geometry("500x500")
-window.title("Inventory V1")
-window.config(background="#ccc2c2")
-#icon = PhotoImage(file='inventory_logo.jpg')
-#window.iconphoto(True,icon)
-label=Label(window, 
-            text="Inventory app V1",
-            fg="blue", 
-            bg="#ccc2c2",
-            relief=RAISED,
-            bd=5,
-            padx=2,
-            pady=2)
-label.place(x=200,y=10)
+  for name, category,quantity,price in items:
+    table.insert("", tk.END, values=(name,category,quantity,f"${price:.2f}"))
 
-button=Button(window,text='Click me')
-button.config(command=click)
-button.config(activebackground="#FF0000")
-button.pack()
-button.place(x=225, y=50)
+  if len(items)==0:
+    status_label.config(text=f"No items yet")
+  else:
+    status_label.config(text=f"{len(items)} items")
+  
+def show_selected(event):
+  selected=table.selection()
+  if len(selected)==0:
+    return
+  values=table.item(selected[0], "values")
+  status_label.config(text=f"{values[0]}: {values[2]} in stock, {values[3]} each")
+  
 
-entry=Entry()
-entry.insert(0,"Input")
-entry.place(x=200, y=100)
-submit=Button(window,text="submit", command=submit)
-submit.place(x=225, y=150)
+db =sqlite3.connect("inventory.db")
+create_tables(db)
 
+window=tk.Tk()
+window.title("Kitchen Inventory")
+
+columns=("name", "category","quantity","price")
+table=ttk.Treeview(window, columns=columns, show="headings", height=10)
+
+table.heading("name", text="Name")
+table.column("name", width=140)
+
+table.heading("category", text="Category")
+table.column("category", width=120)
+
+table.heading("quantity", text="Qty")
+table.column("quantity", width=70, anchor="e")
+
+table.heading("price", text="Price")
+table.column("price", width=80, anchor="e")
+
+table.grid(row=0, column=0, padx=10, pady=10)
+table.bind("<<TreeviewSelect>>", show_selected)
+
+refresh_button=ttk.Button(window, text="Refresh", command=refresh_table)
+refresh_button.grid(row=1, column=0, padx=10, pady=10)
+
+status_label=ttk.Label(window, text="")
+status_label.grid(row=2, column=0, padx=10, pady=10)
+
+refresh_table()
 window.mainloop()
+
+db.close()
