@@ -2,6 +2,7 @@ import sqlite3
 import tkinter as tk
 from tkinter import ttk, messagebox
 from datetime import date
+from generator import generate_orders
 from database import create_tables,list_items, add_item, record_delivery, place_order, low_stock, inventory_value, stock_by_category, most_ordered
 
 def refresh_table():
@@ -103,6 +104,11 @@ def order_clicked():
     messagebox.showinfo("Placed an order", f"Placed an order of {quantity} {name}")
   else:
     messagebox.showerror("Could not place order", f"Could not place order of {quantity} {name}")
+
+def simulate_clicked():
+    placed,failed=generate_orders(db,20)
+    refresh_table()
+    messagebox.showinfo("Service simulated", f"Simulated 20 orders: {placed} placed, {failed} failed (not enough stock)")
 
 def refresh_reports():
   try:
@@ -247,6 +253,8 @@ category_table.column("total", width=80, anchor="e")
 
 category_table.grid(row=4, column=0, columnspan=4)
 
+simulate_button=ttk.Button(inventory_tab, text="Simulate a busy service", command=simulate_clicked)
+simulate_button.grid(row=3, column=0, padx=10, pady=10)
 
 refresh_table()
 window.mainloop()
