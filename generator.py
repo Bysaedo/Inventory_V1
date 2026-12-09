@@ -11,13 +11,18 @@ def generate_orders(db,count):
 
   placed=0
   failed=0
+  ordered={}
 
   for i in range(count):
     name=random.choice(names)
     quantity=random.randint(1,5)
     if place_order(db,name,quantity,date.today().isoformat()):
       placed+=1
+      if name in ordered:
+        ordered[name]+=quantity
+      else:
+        ordered[name]=quantity
     else:
       failed+=1
 
-  return placed,failed
+  return placed,failed, ordered

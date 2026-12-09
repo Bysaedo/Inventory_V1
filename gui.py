@@ -1,6 +1,7 @@
 import sqlite3
 import tkinter as tk
-from tkinter import ttk, messagebox
+import ttkbootstrap as ttk
+from tkinter import messagebox
 from datetime import date
 from generator import generate_orders
 from database import create_tables,list_items, add_item, record_delivery, place_order, low_stock, inventory_value, stock_by_category, most_ordered
@@ -106,9 +107,19 @@ def order_clicked():
     messagebox.showerror("Could not place order", f"Could not place order of {quantity} {name}")
 
 def simulate_clicked():
-    placed,failed=generate_orders(db,20)
+    placed,failed,ordered =generate_orders(db,20)
+    ordered_list=[]
+    for name, total in ordered.items():
+      ordered_list.append(f"{name}: {total}")
+
+    message=f"Simulated 20 orders: {placed} placed, {failed} failed (not enough stock)."
+    if len(ordered_list)==0:
+      message=message+"\n\nNothing could be ordered."
+    else:
+      message=message+"\n\nOrdered:\n"+"\n".join(ordered_list)
     refresh_table()
-    messagebox.showinfo("Service simulated", f"Simulated 20 orders: {placed} placed, {failed} failed (not enough stock)")
+    messagebox.showinfo("Service simulated",message)
+
 
 def refresh_reports():
   try:
@@ -146,7 +157,7 @@ def tab_changed(event):
 db =sqlite3.connect("inventory.db")
 create_tables(db)
 
-window=tk.Tk()
+window=ttk.Window(themename="superhero")
 window.title("Kitchen Inventory")
 
 notebook=ttk.Notebook(window)
@@ -175,14 +186,17 @@ table.column("price", width=80, anchor="e")
 table.grid(row=0, column=0, padx=10, pady=10)
 table.bind("<<TreeviewSelect>>", show_selected)
 
-refresh_button=ttk.Button(inventory_tab, text="Refresh", command=refresh_table)
+refresh_button=ttk.Button(inventory_tab, text="Refresh", command=refresh_table, bootstyle="secondary")
 refresh_button.grid(row=1, column=0, padx=10, pady=10)
 
 status_label=ttk.Label(inventory_tab, text="")
 status_label.grid(row=2, column=0, padx=10, pady=10)
 
-add_frame=ttk.LabelFrame(inventory_tab, text="Add item")
-add_frame.grid(row=0, column=1, rowspan=3, padx=10, pady=10, sticky="n")
+side_frame=ttk.Frame(inventory_tab)
+side_frame.grid(row=0, column=1, rowspan=4, padx=10,pady=10, sticky="n")
+
+add_frame=ttk.LabelFrame(side_frame, text="Add item")
+add_frame.grid(row=0, column=0, padx=0, pady=(0,10), sticky="ew")
 
 name_label=ttk.Label(add_frame, text="Name:")
 name_label.grid(row=0, column=0, padx=5, pady=5, sticky="w")
@@ -204,11 +218,11 @@ price_label.grid(row=3, column=0, padx=5, pady=5, sticky="w")
 price_entry=ttk.Entry(add_frame, width=18)
 price_entry.grid(row=3, column=1, padx=5, pady=5)
 
-add_button=ttk.Button(add_frame, text="Add item", command=add_item_clicked)
+add_button=ttk.Button(add_frame, text="Add item", command=add_item_clicked, bootstyle="success")
 add_button.grid(row=4, column=0, padx=10, pady=10, columnspan=2)
 
-move_frame=ttk.LabelFrame(inventory_tab, text="Deliveries and orders")
-move_frame.grid(row=0, column=2, rowspan=3, padx=10, pady=10, sticky="n")
+move_frame=ttk.LabelFrame(side_frame, text="Deliveries and orders")
+move_frame.grid(row=1, column=0, padx=0, pady=0, sticky="ew")
 
 move_name_label=ttk.Label(move_frame, text="Item:")
 move_name_label.grid(row=0, column=0, padx=5, pady=5, sticky="w")
@@ -220,10 +234,10 @@ move_quantity_label.grid(row=1, column=0, padx=5, pady=5, sticky="w")
 move_quantity_entry=ttk.Entry(move_frame, width=18)
 move_quantity_entry.grid(row=1, column=1, padx=5, pady=5)
 
-delivery_button=ttk.Button(move_frame, text="Record delivery", command=delivery_clicked)
+delivery_button=ttk.Button(move_frame, text="Record delivery", command=delivery_clicked, bootstyle="info")
 delivery_button.grid(row=2, column=0, padx=10, pady=10)
 
-order_button=ttk.Button(move_frame, text="Place order", command=order_clicked)
+order_button=ttk.Button(move_frame, text="Place order", command=order_clicked, bootstyle="warning")
 order_button.grid(row=2, column=1, padx=10, pady=10)
 
 limit_label=ttk.Label(reports_tab, text="Low stock below:")
@@ -232,7 +246,7 @@ limit_entry=ttk.Entry(reports_tab, width=18)
 limit_entry.grid(row=0, column=1, padx=5, pady=10, sticky="w")
 limit_entry.insert(0,"10")
 
-update_button=ttk.Button(reports_tab, text="Update reports", command=refresh_reports)
+update_button=ttk.Button(reports_tab, text="Update reports", command=refresh_reports, bootstyle="success")
 update_button.grid(row=0, column=2, padx=10, pady=10)
 
 low_label=ttk.Label(reports_tab, text="")
@@ -253,7 +267,7 @@ category_table.column("total", width=80, anchor="e")
 
 category_table.grid(row=4, column=0, columnspan=4)
 
-simulate_button=ttk.Button(inventory_tab, text="Simulate a busy service", command=simulate_clicked)
+simulate_button=ttk.Button(inventory_tab, text="Simulate a busy service", command=simulate_clicked, bootstyle="danger")
 simulate_button.grid(row=3, column=0, padx=10, pady=10)
 
 refresh_table()
