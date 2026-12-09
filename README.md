@@ -2,7 +2,6 @@
 
 A simple inventory app for restaurants and bars, built with Python, SQLite and Tkinter.
 
-![Kitchen Inventory window](screenshot.png)
 
 ## Features
 
