@@ -18,7 +18,7 @@ Requires Python 3.
 ```bash
 git clone https://github.com/Bysaedo/Inventory_V1.git
 cd Inventory_V1
-python -m pip install -r requirements.txt
+python -m pip install ttkbootstrap
 python gui.py
 ```
 
@@ -39,8 +39,3 @@ For the terminal version, run `python main.py`.
 - A `CHECK (quantity >= 0)` constraint stops an order from taking more than what's in stock.
 - Queries use `?` placeholders to prevent SQL injection.
 - The window and the terminal menu are two interfaces on the same data layer, `database.py`.
-
-## What's next
-
-- Automated tests
-- Editing and deleting items
