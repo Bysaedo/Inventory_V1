@@ -2,6 +2,7 @@
 
 A simple inventory app for restaurants and bars, built with Python, SQLite and Tkinter.
 
+![Kitchen Inventory window](screenshot.png)
 
 ## Features
 
@@ -29,6 +30,7 @@ For the terminal version, run `python main.py`.
 - `gui.py`: the desktop window (Tkinter with a ttkbootstrap theme)
 - `main.py`: the terminal menu
 - `generator.py`: places random orders for the simulation
+- `requirements.txt`: the one package to install
 
 ## How it works
 
